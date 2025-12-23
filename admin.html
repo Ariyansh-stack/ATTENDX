@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>AttendX | Admin Control Center</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+
+    <style>
+        /* ================= RESET ================= */
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box
+        }
+        /* ================= BODY ================= */
+        
+        body {
+            background: radial-gradient(circle at top, #020b2e, #000 70%);
+            color: #fff;
+            font-family: Poppins, sans-serif;
+            overflow-x: hidden;
+        }
+        /* ================= RGB CURSOR ================= */
+        
+        .cursor {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            background: radial-gradient(circle, #00f6ff, transparent 65%);
+            mix-blend-mode: screen;
+            transform: translate(-50%, -50%);
+            z-index: 9999;
+        }
+        /* ================= LOGIN ================= */
+        
+        #login {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .loginBox {
+            background: rgba(255, 255, 255, .08);
+            padding: 45px;
+            border-radius: 22px;
+            box-shadow: 0 0 50px #00f6ff;
+            text-align: center;
+            animation: fadeIn 1s ease;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(.9)
+            }
+            to {
+                opacity: 1;
+                transform: scale(1)
+            }
+        }
+        
+        .loginBox h2 {
+            font-family: Orbitron;
+            margin-bottom: 12px;
+        }
+        
+        .loginBox input {
+            width: 100%;
+            padding: 14px;
+            margin: 12px 0;
+            border-radius: 12px;
+            border: none;
+        }
+        
+        .loginBox button {
+            padding: 14px 40px;
+            border: none;
+            border-radius: 30px;
+            background: linear-gradient(90deg, #00f6ff, #8f00ff);
+            color: #000;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        /* ================= DASHBOARD ================= */
+        
+        #dashboard {
+            display: none;
+            padding: 20px
+        }
+        /* ================= HEADER ================= */
+        
+        header {
+            text-align: center;
+            padding: 26px;
+            font-family: Orbitron;
+            background: linear-gradient(90deg, #00f6ff, #8f00ff);
+            color: #000;
+            box-shadow: 0 0 40px rgba(0, 246, 255, .9);
+        }
+        /* ================= STATUS BAR ================= */
+        
+        .statusBar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 18px;
+            margin: 28px 0;
+        }
+        
+        .status {
+            background: rgba(255, 255, 255, .08);
+            padding: 16px 26px;
+            border-radius: 30px;
+            box-shadow: 0 0 25px rgba(0, 246, 255, .3);
+        }
+        /* ================= GRID ================= */
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 22px;
+            margin: 35px 0;
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, .08);
+            padding: 22px;
+            border-radius: 20px;
+            box-shadow: 0 0 30px rgba(143, 0, 255, .4);
+            transition: .4s;
+        }
+        
+        .card:hover {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 0 0 40px #00f6ff;
+        }
+        
+        .card a {
+            text-decoration: none;
+            color: #fff;
+            font-weight: 600;
+        }
+        /* ================= REPORT ================= */
+        
+        .report {
+            background: rgba(255, 255, 255, .08);
+            padding: 25px;
+            border-radius: 22px;
+            box-shadow: 0 0 35px rgba(0, 246, 255, .3);
+            margin-bottom: 35px;
+        }
+        
+        pre {
+            white-space: pre-wrap;
+            font-size: 13px;
+            margin-top: 10px;
+        }
+        /* ================= GRAPH ================= */
+        
+        canvas.graph {
+            background: #000;
+            border-radius: 16px;
+            box-shadow: 0 0 35px #8f00ff;
+            margin-top: 20px;
+        }
+        /* ================= FOOTER ================= */
+        
+        footer {
+            text-align: center;
+            padding: 25px;
+            opacity: .65;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="cursor" id="cursor"></div>
+
+    <!-- ================= LOGIN ================= -->
+    <div id="login">
+        <div class="loginBox">
+            <h2>🔐 ADMIN ACCESS</h2>
+            <input id="user" placeholder="Admin Name">
+            <input id="pass" type="password" placeholder="Password">
+            <button onclick="adminLogin()">ENTER CONTROL</button>
+            <p id="msg"></p>
+        </div>
+    </div>
+
+    <!-- ================= DASHBOARD ================= -->
+    <div id="dashboard">
+
+        <header>
+            <h1>⚡ ATTENDX ADMIN CONTROL CENTER</h1>
+            <p>Jain College of Engineering & Technology</p>
+        </header>
+
+        <!-- ================= STATUS ================= -->
+        <div class="statusBar">
+            <div class="status" id="clock">🕒 --</div>
+            <div class="status" id="date">📅 --</div>
+            <div class="status" id="weather">🌦️ --</div>
+            <div class="status" id="session">⏳ Session: 0 min</div>
+        </div>
+
+        <!-- ================= THOUGHT ================= -->
+        <div class="report">
+            <h2>💭 Thought Stream</h2>
+            <p id="thought"></p>
+        </div>
+
+        <!-- ================= CLASSROOM LINKS ================= -->
+        <div class="grid">
+            <div class="card">🏫 Classroom A<br><a href="classroomA.html">Open</a></div>
+            <div class="card">🏫 Classroom B<br><a href="classroomB.html">Open</a></div>
+            <div class="card">🏫 Classroom C<br><a href="classroomC.html">Open</a></div>
+            <div class="card">🏫 Classroom D<br><a href="classroomD.html">Open</a></div>
+            <div class="card">🏫 Classroom E<br><a href="classroomE.html">Open</a></div>
+            <div class="card">🏫 Classroom F<br><a href="classroomF.html">Open</a></div>
+        </div>
+
+        <!-- ================= SUMMARY ================= -->
+        <div class="report">
+            <h2>📊 Attendance Summary (Today)</h2>
+            <p id="summary"></p>
+        </div>
+
+        <!-- ================= REPORT ================= -->
+        <div class="report">
+            <h2>📑 Detailed Attendance Logs</h2>
+            <button onclick="loadReport()">Generate Today Report</button>
+            <pre id="output"></pre>
+        </div>
+
+        <!-- ================= GRAPH ================= -->
+        <div class="report">
+            <h2>📈 Section-wise Attendance Graph</h2>
+            <canvas class="graph" id="chart" width="720" height="320"></canvas>
+        </div>
+
+        <footer>
+            ⚡ AttendX Admin • Smart Attendance System • JCET Hubballi
+        </footer>
+
+    </div>
+
+    <script>
+        /* ================= LOGIN ================= */
+        let sessionStart = null;
+
+        function adminLogin() {
+            if (pass.value === "adminmech") {
+                document.getElementById("login").style.display = "none";
+                document.getElementById("dashboard").style.display = "block";
+                sessionStart = Date.now();
+                drawGraph();
+                buildSummary();
+            } else {
+                msg.innerText = "❌ Invalid password";
+            }
+        }
+
+        /* ================= CLOCK ================= */
+        setInterval(() => {
+            const now = new Date();
+            clock.innerText = "🕒 " + now.toLocaleTimeString();
+            date.innerText = "📅 " + now.toDateString();
+            if (sessionStart) {
+                session.innerText = "⏳ Session: " + Math.floor((Date.now() - sessionStart) / 60000) + " min";
+            }
+        }, 1000);
+
+        /* ================= WEATHER (DEMO) ================= */
+        const weathers = ["☀️ Sunny 28°C", "🌧️ Rainy 24°C", "🌤️ Cloudy 26°C", "🌬️ Windy"];
+        let wi = 0;
+        setInterval(() => {
+            weather.innerText = weathers[wi];
+            wi = (wi + 1) % weathers.length;
+        }, 6000);
+
+        /* ================= THOUGHTS ================= */
+        const thoughts = [
+            "Discipline builds empires.",
+            "Attendance reflects responsibility.",
+            "Strong systems create strong students.",
+            "Consistency is true authority.",
+            "Data never lies."
+        ];
+        let ti = 0;
+        setInterval(() => {
+            thought.innerText = thoughts[ti];
+            ti = (ti + 1) % thoughts.length;
+        }, 7000);
+
+        /* ================= REPORT ================= */
+        function loadReport() {
+            let text = "";
+            const today = new Date().toDateString();
+
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key.includes(today)) {
+                    text += "▶ " + key + "\n";
+                    text += localStorage.getItem(key) + "\n\n";
+                }
+            }
+            output.innerText = text || "No attendance marked today.";
+        }
+
+        /* ================= SUMMARY ================= */
+        function buildSummary() {
+            const today = new Date().toDateString();
+            const sections = ["A", "B", "C", "D", "E", "F"];
+            let html = "";
+
+            sections.forEach(sec => {
+                let count = 0;
+                for (let i = 0; i < localStorage.length; i++) {
+                    const k = localStorage.key(i);
+                    if (k.includes(today) && k.includes("Classroom " + sec)) {
+                        count += Object.keys(JSON.parse(localStorage.getItem(k))).length;
+                    }
+                }
+                html += `Section ${sec}: <b>${count}</b> entries<br>`;
+            });
+
+            summary.innerHTML = html;
+        }
+
+        /* ================= GRAPH ================= */
+        function drawGraph() {
+            const ctx = chart.getContext("2d");
+            ctx.clearRect(0, 0, chart.width, chart.height);
+
+            const today = new Date().toDateString();
+            const sections = ["A", "B", "C", "D", "E", "F"];
+
+            sections.forEach((sec, i) => {
+                let total = 0;
+                for (let j = 0; j < localStorage.length; j++) {
+                    const k = localStorage.key(j);
+                    if (k.includes(today) && k.includes("Classroom " + sec)) {
+                        total += Object.keys(JSON.parse(localStorage.getItem(k))).length;
+                    }
+                }
+
+                const x = 90 + i * 100;
+                const h = Math.min(240, total * 6 + 20);
+
+                ctx.fillStyle = "#00f6ff";
+                ctx.fillRect(x, 280 - h, 50, h);
+                ctx.fillStyle = "#fff";
+                ctx.fillText("SEC " + sec, x, 300);
+                ctx.fillText(total, x, 260 - h);
+            });
+        }
+
+        /* ================= CURSOR ================= */
+        document.addEventListener("mousemove", e => {
+            cursor.style.left = e.clientX + "px";
+            cursor.style.top = e.clientY + "px";
+        });
+    </script>
+
+</body>
+
+</html>

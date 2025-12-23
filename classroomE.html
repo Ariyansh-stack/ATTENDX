@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>AttendX | Classroom E</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Rajdhani:wght@400;600&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box
+        }
+        
+        html,
+        body {
+            width: 100%;
+            height: 100%
+        }
+        
+        body {
+            font-family: Poppins, sans-serif;
+            background: radial-gradient(circle at top, #062a1c, #020b07 70%);
+            color: #fff;
+            overflow-x: hidden;
+        }
+        /* STARFIELD */
+        
+        canvas {
+            position: fixed;
+            inset: 0;
+            z-index: -10
+        }
+        /* CURSOR */
+        
+        .cursor {
+            position: fixed;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            pointer-events: none;
+            background: radial-gradient(circle, #00ff9c, transparent 65%);
+            mix-blend-mode: screen;
+            transform: translate(-50%, -50%);
+            z-index: 9999;
+        }
+        /* HEADER */
+        
+        header {
+            padding: 22px;
+            text-align: center;
+            background: linear-gradient(90deg, #00ff9c, #00c6ff);
+            color: #000;
+            box-shadow: 0 0 40px rgba(0, 255, 156, .8);
+        }
+        
+        header h1 {
+            font-family: Orbitron;
+            letter-spacing: 2px
+        }
+        /* SECTIONS */
+        
+        section {
+            padding: 20px
+        }
+        /* CARD */
+        
+        .card {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 18px;
+            padding: 22px;
+            margin-bottom: 24px;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 0 30px rgba(0, 255, 156, .25);
+            animation: fadeUp .9s ease;
+        }
+        
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(25px)
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+        /* LIVE */
+        
+        .live {
+            border: 2px solid #00c6ff;
+            box-shadow: 0 0 35px #00c6ff;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-bottom: 12px;
+        }
+        
+        .auto {
+            background: #00ff9c;
+            color: #000
+        }
+        
+        .manual {
+            background: #ffe600;
+            color: #000
+        }
+        /* TABLE */
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px
+        }
+        
+        td,
+        th {
+            border: 1px solid rgba(255, 255, 255, .18);
+            padding: 10px;
+            text-align: center;
+        }
+        
+        th {
+            font-family: Orbitron
+        }
+        /* STUDENTS */
+        
+        .student {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, .12);
+            transition: .3s;
+        }
+        
+        .student:hover {
+            background: rgba(0, 255, 156, .08)
+        }
+        
+        button {
+            border: none;
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: .3s;
+        }
+        
+        button:hover {
+            transform: scale(1.1)
+        }
+        
+        .p {
+            background: #00ff9c
+        }
+        
+        .a {
+            background: #ff3b3b;
+            color: #fff
+        }
+        
+        .disabled {
+            opacity: .35;
+            pointer-events: none
+        }
+        /* SELECT */
+        
+        select {
+            padding: 8px;
+            border-radius: 8px;
+            background: #04140c;
+            color: #fff;
+            border: 1px solid #00ff9c;
+        }
+        /* FOOTER */
+        
+        footer {
+            text-align: center;
+            padding: 22px;
+            opacity: .6;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <canvas id="stars"></canvas>
+    <div class="cursor"></div>
+
+    <header>
+        <h1>CLASSROOM E – EC-E (SEM I)</h1>
+        <div id="date"></div>
+        <div id="clock"></div>
+    </header>
+
+    <section class="card live">
+        <h2>⚡ LIVE CLASS</h2>
+        <span id="modeBadge" class="badge auto">AUTO MODE</span>
+        <h3 id="liveSubject"></h3>
+        <p id="liveFaculty"></p>
+        <p id="liveTime"></p>
+    </section>
+
+    <section class="card">
+        <h2>🛠 Manual Override</h2>
+        Day:
+        <select id="daySelect">
+    <option>MON</option><option>TUE</option><option>WED</option>
+    <option>THU</option><option>FRI</option><option>SAT</option>
+  </select> Period:
+        <select id="periodSelect">
+    <option>8:30-9:30</option><option>9:30-10:30</option>
+    <option>10:45-11:45</option><option>11:45-12:45</option>
+    <option>1:30-2:20</option><option>2:20-3:10</option>
+    <option>3:10-4:00</option>
+  </select>
+        <button onclick="activateManual()">Activate</button>
+    </section>
+
+    <section class="card">
+        <h2>📅 OFFICIAL TIMETABLE – E DIVISION</h2>
+        <table>
+            <tr>
+                <th>DAY</th>
+                <th>8:30</th>
+                <th>9:30</th>
+                <th>10:45</th>
+                <th>11:45</th>
+                <th>1:30</th>
+                <th>2:20</th>
+                <th>3:10</th>
+            </tr>
+            <tr>
+                <th>MON</th>
+                <td>BMATE101</td>
+                <td>BICO107</td>
+                <td>BAIA103</td>
+                <td>BAIA103</td>
+                <td>BESC104D</td>
+                <td>BPLC105E</td>
+                <td>TUT</td>
+            </tr>
+            <tr>
+                <th>TUE</th>
+                <td>BCHSEE102</td>
+                <td>BPLC105E</td>
+                <td colspan="2">BCHSEE102-E1</td>
+                <td>BAIA103</td>
+                <td>BESC104D</td>
+                <td>SPORTS</td>
+            </tr>
+            <tr>
+                <th>WED</th>
+                <td>BCHSEE102</td>
+                <td>BMATE101</td>
+                <td colspan="2">BCHSEE102-E2</td>
+                <td>BESC104D</td>
+                <td>BENG106</td>
+                <td>-</td>
+            </tr>
+            <tr>
+                <th>THU</th>
+                <td>BPLC105E</td>
+                <td>BCHSEE102</td>
+                <td colspan="2">BMATE101 LAB</td>
+                <td colspan="3">BCHSEE102-E3</td>
+            </tr>
+            <tr>
+                <th>FRI</th>
+                <td colspan="2">BPLC105E LAB</td>
+                <td>BMATE101</td>
+                <td>BPLC105E</td>
+                <td colspan="3">IDTL158 LAB</td>
+            </tr>
+            <tr>
+                <th>SAT</th>
+                <td>BESC104D</td>
+                <td>BCHSEE102</td>
+                <td>BAIA103</td>
+                <td>BMATE101</td>
+                <td>TUT</td>
+                <td>-</td>
+                <td>-</td>
+            </tr>
+        </table>
+    </section>
+
+    <section class="card">
+        <h2>👨‍🎓 Students – Attendance (E01–E60)</h2>
+        <div id="students"></div>
+    </section>
+
+    <footer>
+        AttendX • Classroom E • JCET Hubballi
+    </footer>
+
+    <script>
+        setInterval(() => {
+            clock.innerText = new Date().toLocaleTimeString();
+            date.innerText = new Date().toDateString();
+        }, 1000);
+
+        const students = [
+            "E01 Adarsh A Pavin", "E02 Akash Y Madabhavi", "E03 Akshata Rolli", "E04 Amrutha S Bakale",
+            "E05 Anchula Winston Shetti", "E06 Ankit T Karmakar", "E07 Anuja Jahagirdar",
+            "E08 Bheemaraddi R H", "E09 Bhoomika K Pawar", "E10 Bushra Taaj",
+            "E11 Chinmay U Pachalag", "E12 Dayanand R Raikar", "E13 Divya Jadhav",
+            "E14 Filza Bankapur", "E15 Harshita S Kaller", "E16 Kasirajagouda Umannavar",
+            "E17 Kavana", "E18 Krutika U Kadadallimath", "E19 Mallikarjun M Akki",
+            "E20 Mehak Taj Jamadar", "E21 Musa A Bidwale", "E22 Neha A Patil",
+            "E23 Nikhat Navalur", "E24 Niranjan J Hiremath", "E25 Pavankumar B Belagali",
+            "E26 Prachi Gaikwad", "E27 Prajna Gaikwad", "E28 Prajwal N",
+            "E29 Prashant P Gonabal", "E30 Rajata Divate", "E31 Ravi Tarki",
+            "E32 Samarth B Mahendrakar", "E33 Samarth G Ichageri", "E34 Sangamitra Singe",
+            "E35 Satvik Pandurangi", "E36 Shaheed R Bengeri", "E37 Shifa M Bidikar",
+            "E38 Shivani P Shetti", "E39 Shraddha S Gurlhosur", "E40 Shravya A Vaidya",
+            "E41 Shreya S Shet", "E42 Shrujan N Salunke", "E43 Siddharth Shetti",
+            "E44 Srishti P Hugund", "E45 Sujan A Dollin", "E46 Swami Samarth Yaligar",
+            "E47 Swapna R Bharennavar", "E48 Swamy R B", "E49 Vaishnavi U Rao",
+            "E50 Veeresh K Mathapathi", "E51 Vinay D Ballari", "E52 Vinay S Teli",
+            "E53 Yashraj Y Saidapur", "E54 Yashwant Hosamani",
+            "E55 Student55", "E56 Student56", "E57 Student57", "E58 Student58", "E59 Student59", "E60 Student60"
+        ];
+
+        const studentsDiv = document.getElementById("students");
+
+        function renderStudents(active) {
+            studentsDiv.innerHTML = "";
+            students.forEach(s => {
+                const d = document.createElement("div");
+                d.className = "student" + (active ? "" : " disabled");
+                d.innerHTML = `${s}
+      <div>
+        <button class="p" onclick="mark('${s}','P')">P</button>
+        <button class="a" onclick="mark('${s}','A')">A</button>
+      </div>`;
+                studentsDiv.appendChild(d);
+            });
+        }
+
+        let livePeriod = "";
+
+        function mark(name, val) {
+            const key = new Date().toDateString() + "-" + livePeriod + "-E";
+            const data = JSON.parse(localStorage.getItem(key) || "{}");
+            data[name] = val;
+            localStorage.setItem(key, JSON.stringify(data));
+        }
+
+        function autoDetect() {
+            const now = new Date();
+            const t = now.getHours() * 60 + now.getMinutes();
+            const slots = [
+                [510, 570, "8:30-9:30"],
+                [570, 630, "9:30-10:30"],
+                [645, 705, "10:45-11:45"],
+                [705, 765, "11:45-12:45"],
+                [810, 860, "1:30-2:20"],
+                [860, 910, "2:20-3:10"],
+                [910, 960, "3:10-4:00"]
+            ];
+            const p = slots.find(s => t >= s[0] && t < s[1]);
+            if (p) {
+                livePeriod = p[2];
+                liveSubject.innerText = "Period: " + p[2];
+                liveFaculty.innerText = "Faculty: As per timetable";
+                liveTime.innerText = "LIVE";
+                renderStudents(true);
+            } else {
+                liveSubject.innerText = "No Live Class";
+                renderStudents(false);
+            }
+        }
+        setInterval(autoDetect, 1000);
+
+        function activateManual() {
+            modeBadge.innerText = "MANUAL MODE";
+            modeBadge.className = "badge manual";
+            livePeriod = periodSelect.value;
+            liveSubject.innerText = "Period: " + livePeriod;
+            liveFaculty.innerText = "Faculty: Manual Override";
+            renderStudents(true);
+        }
+
+        const cursor = document.querySelector(".cursor");
+        document.addEventListener("mousemove", e => {
+            cursor.style.left = e.clientX + "px";
+            cursor.style.top = e.clientY + "px";
+        });
+
+        const c = document.getElementById("stars");
+        const ctx = c.getContext("2d");
+        let w = c.width = innerWidth,
+            h = c.height = innerHeight;
+        let stars = [...Array(240)].map(() => ({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            z: Math.random() * 2
+        }));
+
+        function draw() {
+            ctx.clearRect(0, 0, w, h);
+            stars.forEach(s => {
+                ctx.fillStyle = "rgba(0,255,156,.6)";
+                ctx.fillRect(s.x, s.y, s.z, s.z);
+                s.y += s.z;
+                if (s.y > h) {
+                    s.y = 0;
+                    s.x = Math.random() * w;
+                }
+            });
+            requestAnimationFrame(draw);
+        }
+        draw();
+    </script>
+
+</body>
+
+</html>

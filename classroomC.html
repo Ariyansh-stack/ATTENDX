@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>AttendX | Classroom C</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Rajdhani:wght@400;600&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+
+    <style>
+        /* ================= RESET ================= */
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box
+        }
+        
+        html,
+        body {
+            width: 100%;
+            height: 100%
+        }
+        /* ================= BODY ================= */
+        
+        body {
+            font-family: Poppins, sans-serif;
+            background: radial-gradient(circle at top, #0c2b1f, #020a07 70%);
+            color: #fff;
+            overflow-x: hidden;
+        }
+        /* ================= STAR CANVAS ================= */
+        
+        canvas {
+            position: fixed;
+            inset: 0;
+            z-index: -10;
+        }
+        /* ================= CURSOR ================= */
+        
+        .cursor {
+            position: fixed;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            pointer-events: none;
+            background: radial-gradient(circle, #00ffcc, transparent 65%);
+            mix-blend-mode: screen;
+            transform: translate(-50%, -50%);
+            z-index: 9999;
+        }
+        /* ================= HEADER ================= */
+        
+        header {
+            padding: 22px;
+            text-align: center;
+            background: linear-gradient(90deg, #00ffcc, #9b5cff);
+            color: #000;
+            box-shadow: 0 0 40px rgba(0, 255, 204, .7);
+        }
+        
+        header h1 {
+            font-family: Orbitron;
+            letter-spacing: 2px;
+        }
+        /* ================= SECTIONS ================= */
+        
+        section {
+            padding: 20px
+        }
+        /* ================= CARD ================= */
+        
+        .card {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 18px;
+            padding: 22px;
+            margin-bottom: 24px;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 0 30px rgba(0, 255, 204, .15);
+            animation: fadeUp .9s ease;
+        }
+        
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(25px)
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+        /* ================= LIVE ================= */
+        
+        .live {
+            border: 2px solid #9b5cff;
+            box-shadow: 0 0 35px #9b5cff;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-bottom: 12px;
+        }
+        
+        .auto {
+            background: #00ffcc;
+            color: #000
+        }
+        
+        .manual {
+            background: #ffd400;
+            color: #000
+        }
+        /* ================= WEATHER ================= */
+        
+        .weather {
+            font-size: 14px;
+            opacity: .85;
+        }
+        /* ================= TABLE ================= */
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        
+        td,
+        th {
+            border: 1px solid rgba(255, 255, 255, .18);
+            padding: 10px;
+            text-align: center;
+        }
+        
+        th {
+            font-family: Orbitron
+        }
+        /* ================= STUDENTS ================= */
+        
+        .student {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, .12);
+            transition: .3s;
+        }
+        
+        .student:hover {
+            background: rgba(0, 255, 204, .06)
+        }
+        
+        button {
+            border: none;
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: .3s;
+        }
+        
+        button:hover {
+            transform: scale(1.1)
+        }
+        
+        .p {
+            background: #00ffcc
+        }
+        
+        .a {
+            background: #ff4b6e;
+            color: #fff
+        }
+        
+        .disabled {
+            opacity: .35;
+            pointer-events: none
+        }
+        /* ================= SELECT ================= */
+        
+        select {
+            padding: 8px;
+            border-radius: 8px;
+            background: #071610;
+            color: #fff;
+            border: 1px solid #00ffcc;
+        }
+        /* ================= FOOTER ================= */
+        
+        footer {
+            text-align: center;
+            padding: 22px;
+            opacity: .6;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <canvas id="stars"></canvas>
+    <div class="cursor"></div>
+
+    <header>
+        <h1>CLASSROOM C – CSE (SEM I)</h1>
+        <div id="date"></div>
+        <div id="clock"></div>
+    </header>
+
+    <section class="card live">
+        <h2>🟢 LIVE CLASS</h2>
+        <span id="modeBadge" class="badge auto">AUTO MODE</span>
+        <h3 id="liveSubject"></h3>
+        <p id="liveFaculty"></p>
+        <p id="liveTime"></p>
+        <div class="weather">🌤️ 26°C | Calm Weather</div>
+    </section>
+
+    <section class="card">
+        <h2>🛠 Manual Override</h2>
+        Day:
+        <select id="daySelect">
+    <option>MON</option><option>TUE</option><option>WED</option>
+    <option>THU</option><option>FRI</option><option>SAT</option>
+  </select> Period:
+        <select id="periodSelect">
+    <option>8:30-9:30</option><option>9:30-10:30</option>
+    <option>10:45-11:45</option><option>11:45-12:45</option>
+    <option>1:30-2:20</option><option>2:20-3:10</option>
+    <option>3:10-4:00</option>
+  </select>
+        <button onclick="activateManual()">Activate</button>
+    </section>
+
+    <section class="card">
+        <h2>📅 OFFICIAL TIMETABLE – C SECTION</h2>
+        <table>
+            <tr>
+                <th>DAY</th>
+                <th>8:30</th>
+                <th>9:30</th>
+                <th>10:45</th>
+                <th>11:45</th>
+                <th>1:30</th>
+                <th>2:20</th>
+                <th>3:10</th>
+            </tr>
+            <tr>
+                <th>MON</th>
+                <td>BPHYS102</td>
+                <td>BMATS101</td>
+                <td>BESC104D</td>
+                <td>BEIT105</td>
+                <td>BSKSK109 / BKBK109</td>
+                <td>TUT</td>
+                <td>SPORTS</td>
+            </tr>
+            <tr>
+                <th>TUE</th>
+                <td>BEIT105</td>
+                <td>BPHYS102</td>
+                <td colspan="2">BPHYS102-C1 / BPOPL107-C2</td>
+                <td colspan="3">BCEDS103</td>
+            </tr>
+            <tr>
+                <th>WED</th>
+                <td>BMATS101</td>
+                <td>BESC104D</td>
+                <td>BMATS101</td>
+                <td>BPHYS102</td>
+                <td colspan="3">BPHYS102-C2 / BPOPL107-C3</td>
+            </tr>
+            <tr>
+                <th>THU</th>
+                <td>BCEDS103</td>
+                <td>-</td>
+                <td colspan="2">BPHYS102-C3 / BPOPL107-C1</td>
+                <td>BEIT105</td>
+                <td>BESC104D</td>
+                <td>TUT</td>
+            </tr>
+            <tr>
+                <th>FRI</th>
+                <td colspan="2">BMATS101 LAB</td>
+                <td>BESC104D</td>
+                <td>BEIT105</td>
+                <td colspan="3">IDTL158 LAB</td>
+            </tr>
+            <tr>
+                <th>SAT</th>
+                <td>BCEDS103</td>
+                <td>BMATS101</td>
+                <td>BPHYS102</td>
+                <td>BSKS106</td>
+                <td>-</td>
+                <td>-</td>
+                <td>-</td>
+            </tr>
+        </table>
+    </section>
+
+    <section class="card">
+        <h2>👨‍🎓 Students – Attendance (C01–C59)</h2>
+        <div id="students"></div>
+    </section>
+
+    <footer>
+        AttendX • Classroom C • JCET Hubballi
+    </footer>
+
+    <script>
+        /* =============== CLOCK =============== */
+        setInterval(() => {
+            clock.innerText = new Date().toLocaleTimeString();
+            date.innerText = new Date().toDateString();
+        }, 1000);
+
+        /* =============== STUDENTS C01–C59 =============== */
+        const students = [
+            "C01 Akshata G Govanakoppa", "C02 Ankitha U Kotni", "C03 Apeksha", "C04 Arjumand Ashekhan",
+            "C05 Ayesha Banu N Nadaf", "C06 Babakhan P Musafir", "C07 Bhagyashree", "C08 Bhoomika Mathapati",
+            "C09 C H Sanjana", "C10 Cecil F Kudali", "C11 Chinmay Hipparagi", "C12 Deepa B Halawar",
+            "C13 Dhanashri R Umadi", "C14 Farheen Dharwad", "C15 Honey S Gokavi",
+            "C16 Kavya S Chavan", "C17 Keerthan M Soratur", "C18 Mahantesh A Gulagannavar",
+            "C19 Megha Kamu Gangai", "C20 Mercy D Souza",
+            "C21 Mohammed Aiyan Bijapur", "C22 Mohammed Huzaif Mulla", "C23 Mohammed Saad Shaikh",
+            "C24 ZUBAAN KESARI", "C25 Mohammed Zaid Mulla", "C26 Mohammad Z Sundke",
+            "C27 Mohammedtoufiq Nadaf", "C28 Muttu S Mudennavar", "C29 Nikhatgul Bagban",
+            "C30 Niveditha Nasalayi", "C31 Niyaz Modinsab Mulla", "C32 Nosina Ryan",
+            "C33 Prashant M Kamble", "C34 Pratiksha Koliwad", "C35 Preetam A Negalur",
+            "C36 Purnima M Mali", "C37 Rabbani", "C38 Rajeshwari H Valikar",
+            "C39 Rehan S Mithagar", "C40 Rekha",
+            "C41 Rishikesh N Kubasad", "C42 Sandhyarani Katti", "C43 Shraddha R Pujari",
+            "C44 Shreya S Chougali", "C45 Shrishail S Muttur", "C46 Skanda S Malemath",
+            "C47 Spurti H Meti", "C48 Sthuti Prashamsa Kariyar", "C49 Stuti N Goudar",
+            "C50 Suhani R Wali", "C51 Sujan S Pujari", "C52 Swathi Bhavikatti",
+            "C53 Syed Yakoob Zaidan", "C54 Tazmeen Naaz Peerzade",
+            "C55 Vidya J Karimani", "C56 Vinay Pujar", "C57 Vishwanath Salagond",
+            "C58 Vittal Arasidda", "C59 Yash Patil"
+        ];
+
+        const studentsDiv = document.getElementById("students");
+
+        function renderStudents(active) {
+            studentsDiv.innerHTML = "";
+            students.forEach(s => {
+                const d = document.createElement("div");
+                d.className = "student" + (active ? "" : " disabled");
+                d.innerHTML = `${s}
+      <div>
+        <button class="p" onclick="mark('${s}','P')">P</button>
+        <button class="a" onclick="mark('${s}','A')">A</button>
+      </div>`;
+                studentsDiv.appendChild(d);
+            });
+        }
+
+        /* =============== ATTENDANCE =============== */
+        let livePeriod = "";
+
+        function mark(name, val) {
+            const key = new Date().toDateString() + "-" + livePeriod + "-C";
+            const data = JSON.parse(localStorage.getItem(key) || "{}");
+            data[name] = val;
+            localStorage.setItem(key, JSON.stringify(data));
+        }
+
+        /* =============== AUTO LIVE =============== */
+        function autoDetect() {
+            const now = new Date();
+            const t = now.getHours() * 60 + now.getMinutes();
+            const slots = [
+                [510, 570, "8:30-9:30"],
+                [570, 630, "9:30-10:30"],
+                [645, 705, "10:45-11:45"],
+                [705, 765, "11:45-12:45"],
+                [810, 860, "1:30-2:20"],
+                [860, 910, "2:20-3:10"],
+                [910, 960, "3:10-4:00"]
+            ];
+            const p = slots.find(s => t >= s[0] && t < s[1]);
+            if (p) {
+                livePeriod = p[2];
+                liveSubject.innerText = "Period: " + p[2];
+                liveFaculty.innerText = "Faculty: As per timetable";
+                liveTime.innerText = "LIVE";
+                renderStudents(true);
+            } else {
+                liveSubject.innerText = "No Live Class";
+                renderStudents(false);
+            }
+        }
+        setInterval(autoDetect, 1000);
+
+        /* =============== MANUAL =============== */
+        function activateManual() {
+            modeBadge.innerText = "MANUAL MODE";
+            modeBadge.className = "badge manual";
+            livePeriod = periodSelect.value;
+            liveSubject.innerText = "Period: " + livePeriod;
+            liveFaculty.innerText = "Faculty: Manual Override";
+            renderStudents(true);
+        }
+
+        /* =============== CURSOR ================= */
+        const cursor = document.querySelector(".cursor");
+        document.addEventListener("mousemove", e => {
+            cursor.style.left = e.clientX + "px";
+            cursor.style.top = e.clientY + "px";
+        });
+
+        /* =============== STARS ================= */
+        const c = document.getElementById("stars");
+        const ctx = c.getContext("2d");
+        let w = c.width = innerWidth,
+            h = c.height = innerHeight;
+        let stars = [...Array(240)].map(() => ({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            z: Math.random() * 2
+        }));
+
+        function draw() {
+            ctx.clearRect(0, 0, w, h);
+            stars.forEach(s => {
+                ctx.fillStyle = "rgba(0,255,204,.6)";
+                ctx.fillRect(s.x, s.y, s.z, s.z);
+                s.y += s.z;
+                if (s.y > h) {
+                    s.y = 0;
+                    s.x = Math.random() * w;
+                }
+            });
+            requestAnimationFrame(draw);
+        }
+        draw();
+    </script>
+
+</body>
+
+</html>

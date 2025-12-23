@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>ATTENDX | JCET Smart Classroom</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box
+        }
+        
+        body {
+            background: radial-gradient(circle at top, #020b2e, #000 75%);
+            color: #fff;
+            font-family: Poppins, sans-serif;
+            overflow-x: hidden;
+        }
+        /* ===== BACKGROUND STARS ===== */
+        
+        .stars {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(1px 1px at 10% 20%, #fff, transparent), radial-gradient(1px 1px at 80% 60%, cyan, transparent), radial-gradient(1px 1px at 40% 90%, magenta, transparent);
+            background-size: 300px 300px;
+            animation: move 90s linear infinite;
+            z-index: -1;
+        }
+        
+        @keyframes move {
+            to {
+                background-position: 3000px 6000px
+            }
+        }
+        /* ===== CURSOR ===== */
+        
+        .cursor {
+            width: 18px;
+            height: 18px;
+            position: fixed;
+            border-radius: 50%;
+            background: radial-gradient(circle, #00ffff, transparent 70%);
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 25px cyan;
+            z-index: 9999;
+        }
+        /* ===== HERO ===== */
+        
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            transition: 1s;
+        }
+        
+        .hero h1 {
+            font-family: Orbitron;
+            font-size: 48px;
+        }
+        
+        .hero h1 span {
+            color: #ff2cf3
+        }
+        
+        .hero h2 {
+            margin-top: 10px;
+            font-weight: 400;
+            color: #9efcff;
+        }
+        
+        .start-btn {
+            margin-top: 35px;
+            padding: 16px 48px;
+            border: none;
+            border-radius: 40px;
+            background: linear-gradient(90deg, #ff2cf3, #00ffff);
+            color: #000;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 0 40px rgba(0, 255, 255, .35);
+        }
+        
+        .start-btn:hover {
+            transform: scale(1.08)
+        }
+        /* ===== LIVE BAR ===== */
+        
+        .live {
+            display: flex;
+            gap: 20px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .live div {
+            padding: 10px 22px;
+            border-radius: 25px;
+            background: rgba(255, 255, 255, .08);
+            border: 1px solid rgba(0, 255, 255, .4);
+        }
+        /* ===== DASHBOARD ===== */
+        
+        #dashboard {
+            display: none;
+            min-height: 100vh;
+            padding: 60px 30px;
+            text-align: center;
+        }
+        
+        #dashboard h2 {
+            font-family: Orbitron;
+            margin-bottom: 30px;
+        }
+        /* ===== DYNAMIC BOX ===== */
+        
+        .glass {
+            max-width: 900px;
+            margin: 20px auto;
+            padding: 22px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, .08);
+            border: 1px solid rgba(255, 255, 255, .15);
+        }
+        /* ===== GRID ===== */
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 25px;
+            max-width: 1000px;
+            margin: 40px auto;
+        }
+        
+        .card {
+            padding: 28px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, .08);
+            border: 1px solid rgba(0, 255, 255, .35);
+            transition: .4s;
+        }
+        
+        .card:hover {
+            transform: translateY(-10px) scale(1.06);
+            box-shadow: 0 0 50px rgba(255, 44, 243, .35);
+        }
+        
+        .card a {
+            text-decoration: none;
+            color: #fff;
+            font-weight: 600;
+            display: block;
+            margin-top: 10px;
+        }
+        /* ===== FOOTER ===== */
+        
+        footer {
+            margin-top: 50px;
+            opacity: .7;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="stars"></div>
+    <div class="cursor" id="cursor"></div>
+
+    <!-- ===== HERO ===== -->
+    <div class="hero" id="hero">
+        <h1>ATTENDX <span>SMART SYSTEM</span></h1>
+        <h2>JAIN COLLEGE OF ENGINEERING & TECHNOLOGY (JCET)</h2>
+
+        <div class="live">
+            <div id="time">⏰ --</div>
+            <div id="weather">🌦️ Loading...</div>
+        </div>
+
+        <button class="start-btn" onclick="startSystem()">START SYSTEM</button>
+
+        <div class="glass">
+            <p id="thought">💭 Loading thoughts...</p>
+            <p id="book">📚 Loading books...</p>
+        </div>
+    </div>
+
+    <!-- ===== DASHBOARD ===== -->
+    <div id="dashboard">
+        <h2>🏫 SELECT PORTAL</h2>
+
+        <div class="grid">
+            <div class="card">📘 Classroom A <a href="classroomA.html">Open</a></div>
+            <div class="card">📗 Classroom B <a href="classroomB.html">Open</a></div>
+            <div class="card">📙 Classroom C <a href="classroomC.html">Open</a></div>
+            <div class="card">📕 Classroom D <a href="classroomD.html">Open</a></div>
+            <div class="card">📓 Classroom E <a href="classroomE.html">Open</a></div>
+            <div class="card">📔 Classroom F <a href="classroomF.html">Open</a></div>
+            <div class="card">🛠 ADMIN PORTAL <a href="admin.html">Open</a></div>
+        </div>
+
+        <footer>
+            Made by AIYAN-CS-21 | JCET Hubballi
+        </footer>
+    </div>
+
+    <script>
+        /* ===== CURSOR ===== */
+        const cursor = document.getElementById("cursor");
+        document.addEventListener("mousemove", e => {
+            cursor.style.left = e.clientX + "px";
+            cursor.style.top = e.clientY + "px";
+        });
+
+        /* ===== START SYSTEM ===== */
+        function startSystem() {
+            hero.style.opacity = "0";
+            setTimeout(() => {
+                hero.style.display = "none";
+                dashboard.style.display = "block";
+            }, 800);
+        }
+
+        /* ===== TIME ===== */
+        setInterval(() => {
+            time.innerText = "⏰ " + new Date().toLocaleTimeString();
+        }, 1000);
+
+        /* ===== WEATHER (DEMO) ===== */
+        const weathers = ["☀️ Sunny 28°C", "🌧️ Rainy 24°C", "🌤️ Cloudy 26°C", "⛈️ Thunder 23°C"];
+        let wi = 0;
+        setInterval(() => {
+            weather.innerText = weathers[wi];
+            wi = (wi + 1) % weathers.length;
+        }, 6000);
+
+        /* ===== THOUGHTS ===== */
+        const thoughts = [
+            "Discipline beats motivation.",
+            "Smart classrooms build smart minds.",
+            "Focus creates results.",
+            "Consistency creates excellence.",
+            "Learning never betrays."
+        ];
+        let ti = 0;
+        setInterval(() => {
+            thought.innerText = "💭 " + thoughts[ti];
+            ti = (ti + 1) % thoughts.length;
+        }, 5000);
+
+        /* ===== BOOKS ===== */
+        const books = [
+            "Atomic Habits – James Clear",
+            "Deep Work – Cal Newport",
+            "Wings of Fire – A.P.J Abdul Kalam",
+            "The Alchemist – Paulo Coelho",
+            "The 48 Laws of Power – Robert Greene"
+        ];
+        let bi = 0;
+        setInterval(() => {
+            book.innerText = "📚 " + books[bi];
+            bi = (bi + 1) % books.length;
+        }, 7000);
+    </script>
+
+</body>
+
+</html>
